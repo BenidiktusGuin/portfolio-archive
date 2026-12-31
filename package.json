@@ -31,4 +31,3 @@
     "vite": "^8.4.5"
   }
 }
-'@ | Set-Content -Path package.json -Encoding UTF8
