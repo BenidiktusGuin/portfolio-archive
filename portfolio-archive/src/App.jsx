@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import RetroTV from './components/RetroTV';
 import Clouds from './components/Clouds';
@@ -59,8 +59,23 @@ export default function App() {
     triggerBurst();
   }, [triggerBurst]);
 
+  const isAboutFocused = activeSection?.id === 'about';
+
+  useEffect(() => {
+    if (!isAboutFocused) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleReturnToTv();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isAboutFocused, handleReturnToTv]);
+
   return (
-    <div className="archive-frame" id="archiveFrame" ref={frameRef}>
+    <div
+      className={`archive-frame${isAboutFocused ? ' focus-mode' : ''}`}
+      id="archiveFrame"
+      ref={frameRef}
+    >
       <Clouds />
 
       <Header
@@ -72,13 +87,18 @@ export default function App() {
       <main className="archive-main">
         <RetroTV
           activeSection={activeSection}
+          isAboutFocused={isAboutFocused}
           powered={powered}
           burst={burst}
           onReturnToTv={handleReturnToTv}
           onTogglePower={handleTogglePower}
         />
-        <NavMenu activeSection={activeSection} onSelect={handleSelectSection} />
-        <BarcodeSocials />
+        <div className="home-fade-slot w-full flex justify-center">
+          <NavMenu activeSection={activeSection} onSelect={handleSelectSection} />
+        </div>
+        <div className="home-fade-slot flex justify-center">
+          <BarcodeSocials />
+        </div>
       </main>
 
       <Footer />

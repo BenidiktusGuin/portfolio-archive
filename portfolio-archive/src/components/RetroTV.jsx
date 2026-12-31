@@ -1,14 +1,114 @@
+import { useLayoutEffect, useRef } from 'react';
+import AboutView from './AboutView';
 import CrtCanvas from './CrtCanvas';
 
 export default function RetroTV({
   activeSection,
+  isAboutFocused = false,
   powered,
   burst,
   onReturnToTv,
   onTogglePower,
 }) {
+  const wrapperRef = useRef(null);
+  const prevFocusedRef = useRef(isAboutFocused);
+  const animTimerRef = useRef(0);
+
+  useLayoutEffect(() => {
+    const el = wrapperRef.current;
+    const wasFocused = prevFocusedRef.current;
+    prevFocusedRef.current = isAboutFocused;
+
+    if (!el || wasFocused === isAboutFocused) return undefined;
+
+    window.clearTimeout(animTimerRef.current);
+
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)',
+    )?.matches;
+
+    el.style.transition = '';
+    el.style.transform = '';
+    el.style.transformOrigin = '';
+    el.classList.remove('is-focus-animating');
+
+    if (prefersReducedMotion) return undefined;
+
+    const clearInline = () => {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.transformOrigin = '';
+      el.classList.remove('is-focus-animating');
+    };
+
+    if (isAboutFocused) {
+      el.classList.remove('is-focused');
+      const firstRect = el.getBoundingClientRect();
+      el.classList.add('is-focused');
+      const lastRect = el.getBoundingClientRect();
+
+      if (lastRect.width > 0 && lastRect.height > 0) {
+        const dx =
+          firstRect.left +
+          firstRect.width / 2 -
+          (lastRect.left + lastRect.width / 2);
+        const dy =
+          firstRect.top +
+          firstRect.height / 2 -
+          (lastRect.top + lastRect.height / 2);
+        const sx = firstRect.width / lastRect.width;
+        const sy = firstRect.height / lastRect.height;
+
+        el.style.transformOrigin = 'center center';
+        el.style.transition = 'none';
+        el.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${sx}, ${sy})`;
+        void el.offsetWidth;
+        el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translate(-50%, -50%) scale(1, 1)';
+
+        animTimerRef.current = window.setTimeout(clearInline, 480);
+      }
+    } else {
+      el.classList.add('is-focused');
+      const firstRect = el.getBoundingClientRect();
+      el.classList.remove('is-focused');
+      const lastRect = el.getBoundingClientRect();
+
+      if (lastRect.width > 0 && lastRect.height > 0) {
+        const dx =
+          firstRect.left +
+          firstRect.width / 2 -
+          (lastRect.left + lastRect.width / 2);
+        const dy =
+          firstRect.top +
+          firstRect.height / 2 -
+          (lastRect.top + lastRect.height / 2);
+        const sx = firstRect.width / lastRect.width;
+        const sy = firstRect.height / lastRect.height;
+
+        el.classList.add('is-focus-animating');
+        el.style.transformOrigin = 'center center';
+        el.style.transition = 'none';
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+        void el.offsetWidth;
+        el.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translate(0px, 0px) scale(1, 1)';
+
+        animTimerRef.current = window.setTimeout(clearInline, 470);
+      }
+    }
+
+    return () => {
+      window.clearTimeout(animTimerRef.current);
+    };
+  }, [isAboutFocused]);
+
   return (
-    <div className="crt-wrapper tv-fade-enter" id="crtWrapper">
+    <div
+      ref={wrapperRef}
+      className={`crt-wrapper tv-fade-enter${isAboutFocused ? ' is-focused' : ''}`}
+      id="crtWrapper"
+    >
       <div className="crt-casing">
         <div className="crt-bezel">
           <div
@@ -38,11 +138,11 @@ export default function RetroTV({
                 </div>
               </div>
 
-              {/* Minimal Placeholder View (shown when About / Portfolio / Contact clicked) */}
+              {/* Minimal Placeholder View (shown when Portfolio / Contact clicked) */}
               <div
                 key={activeSection?.id ?? 'home'}
                 id="crtPlaceholderView"
-                className={`crt-placeholder-view${activeSection ? ' active' : ''}`}
+                className={`crt-placeholder-view${activeSection && !isAboutFocused ? ' active' : ''}`}
               >
                 <div id="placeholderTitle" className="crt-placeholder-title">
                   {activeSection?.title ?? ''}
@@ -60,7 +160,15 @@ export default function RetroTV({
                   [ &#8592; RETURN TO TV ]
                 </button>
               </div>
+
+              {/* About Me Focus Mode View */}
+              {isAboutFocused && <AboutView onBack={onReturnToTv} />}
             </div>
+
+            {/* Channel-change static flicker overlay */}
+            {isAboutFocused && (
+              <div className="crt-channel-flash" aria-hidden="true" />
+            )}
 
             {/* CRT Layers: Scanlines, Glare, Vignette */}
             <div className="crt-scanlines" />

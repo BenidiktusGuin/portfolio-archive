@@ -52,7 +52,7 @@ export default function Footer() {
       {/* Footer terminal line */}
       <div className="footer-terminal px-4 sm:px-6 md:px-8">
         <p className="footer-terminal-text glitch-enter delay-5 text-[11px] sm:text-xs md:text-[13px] tracking-[0.04em]">
-          &gt; welcome to my little corner of the internet...
+          &gt; still learning, already building...
           <span className="blink-cursor">_</span>
         </p>
       </div>
