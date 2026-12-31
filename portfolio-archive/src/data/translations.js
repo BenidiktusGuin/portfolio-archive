@@ -8,7 +8,7 @@ export const UI_TEXT = {
       toggleAria: 'Switch language to Indonesian',
     },
     header: {
-      title: 'PERSONAL ARCHIVE',
+      title: 'PERSONAL SITE',
       replayIntro: 'Replay intro animation',
       clockLocale: 'en-US',
       windowControls: 'Window controls',
@@ -17,8 +17,8 @@ export const UI_TEXT = {
       location: 'PONTIANAK, ID • EST. 2026',
     },
     home: {
-      subline: '005 // PERSONAL ARCHIVE',
-      barcodeAria: 'Personal Archive Barcode',
+      subline: '005 // PERSONAL SITE',
+      barcodeAria: 'Personal Site Barcode',
       placeholder: '> page under construction.',
       returnToTv: '[ ← RETURN TO TV ]',
     },
@@ -93,7 +93,7 @@ export const UI_TEXT = {
       toggleAria: 'Ganti bahasa ke Inggris',
     },
     header: {
-      title: 'ARSIP PRIBADI',
+      title: 'SITUS PRIBADI',
       replayIntro: 'Putar ulang animasi intro',
       clockLocale: 'id-ID',
       windowControls: 'Kontrol jendela',
@@ -102,8 +102,8 @@ export const UI_TEXT = {
       location: 'PONTIANAK, ID • EST. 2026',
     },
     home: {
-      subline: '005 // ARSIP PRIBADI',
-      barcodeAria: 'Barcode Arsip Pribadi',
+      subline: '005 // SITUS PRIBADI',
+      barcodeAria: 'Barcode Situs Pribadi',
       placeholder: '> halaman sedang dalam pengerjaan.',
       returnToTv: '[ ← KEMBALI KE TV ]',
     },
