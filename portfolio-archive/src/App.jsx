@@ -60,19 +60,21 @@ export default function App() {
   }, [triggerBurst]);
 
   const isAboutFocused = activeSection?.id === 'about';
+  const isPortfolioFocused = activeSection?.id === 'portfolio';
+  const isFocusMode = isAboutFocused || isPortfolioFocused;
 
   useEffect(() => {
-    if (!isAboutFocused) return undefined;
+    if (!isFocusMode) return undefined;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') handleReturnToTv();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isAboutFocused, handleReturnToTv]);
+  }, [isFocusMode, handleReturnToTv]);
 
   return (
     <div
-      className={`archive-frame${isAboutFocused ? ' focus-mode' : ''}`}
+      className={`archive-frame${isFocusMode ? ' focus-mode' : ''}`}
       id="archiveFrame"
       ref={frameRef}
     >
@@ -88,9 +90,11 @@ export default function App() {
         <RetroTV
           activeSection={activeSection}
           isAboutFocused={isAboutFocused}
+          isPortfolioFocused={isPortfolioFocused}
           powered={powered}
           burst={burst}
           onReturnToTv={handleReturnToTv}
+          onChannelChange={triggerBurst}
           onTogglePower={handleTogglePower}
         />
         <div className="home-fade-slot w-full flex justify-center">

@@ -1,25 +1,29 @@
 import { useLayoutEffect, useRef } from 'react';
 import AboutView from './AboutView';
 import CrtCanvas from './CrtCanvas';
+import PortfolioView from './PortfolioView';
 
 export default function RetroTV({
   activeSection,
   isAboutFocused = false,
+  isPortfolioFocused = false,
   powered,
   burst,
   onReturnToTv,
+  onChannelChange,
   onTogglePower,
 }) {
+  const isFocusMode = isAboutFocused || isPortfolioFocused;
   const wrapperRef = useRef(null);
-  const prevFocusedRef = useRef(isAboutFocused);
+  const prevFocusedRef = useRef(isFocusMode);
   const animTimerRef = useRef(0);
 
   useLayoutEffect(() => {
     const el = wrapperRef.current;
     const wasFocused = prevFocusedRef.current;
-    prevFocusedRef.current = isAboutFocused;
+    prevFocusedRef.current = isFocusMode;
 
-    if (!el || wasFocused === isAboutFocused) return undefined;
+    if (!el || wasFocused === isFocusMode) return undefined;
 
     window.clearTimeout(animTimerRef.current);
 
@@ -41,7 +45,7 @@ export default function RetroTV({
       el.classList.remove('is-focus-animating');
     };
 
-    if (isAboutFocused) {
+    if (isFocusMode) {
       el.classList.remove('is-focused');
       const firstRect = el.getBoundingClientRect();
       el.classList.add('is-focused');
@@ -101,12 +105,12 @@ export default function RetroTV({
     return () => {
       window.clearTimeout(animTimerRef.current);
     };
-  }, [isAboutFocused]);
+  }, [isFocusMode]);
 
   return (
     <div
       ref={wrapperRef}
-      className={`crt-wrapper tv-fade-enter${isAboutFocused ? ' is-focused' : ''}`}
+      className={`crt-wrapper tv-fade-enter${isFocusMode ? ' is-focused' : ''}`}
       id="crtWrapper"
     >
       <div className="crt-casing">
@@ -138,11 +142,11 @@ export default function RetroTV({
                 </div>
               </div>
 
-              {/* Minimal Placeholder View (shown when Portfolio / Contact clicked) */}
+              {/* Minimal Placeholder View (shown when Contact clicked) */}
               <div
                 key={activeSection?.id ?? 'home'}
                 id="crtPlaceholderView"
-                className={`crt-placeholder-view${activeSection && !isAboutFocused ? ' active' : ''}`}
+                className={`crt-placeholder-view${activeSection && !isFocusMode ? ' active' : ''}`}
               >
                 <div id="placeholderTitle" className="crt-placeholder-title">
                   {activeSection?.title ?? ''}
@@ -163,11 +167,23 @@ export default function RetroTV({
 
               {/* About Me Focus Mode View */}
               {isAboutFocused && <AboutView onBack={onReturnToTv} />}
+
+              {/* Portfolio Focus Mode View */}
+              {isPortfolioFocused && (
+                <PortfolioView
+                  onBack={onReturnToTv}
+                  onChannelChange={onChannelChange}
+                />
+              )}
             </div>
 
             {/* Channel-change static flicker overlay */}
-            {isAboutFocused && (
-              <div className="crt-channel-flash" aria-hidden="true" />
+            {isFocusMode && (
+              <div
+                key={activeSection?.id}
+                className="crt-channel-flash"
+                aria-hidden="true"
+              />
             )}
 
             {/* CRT Layers: Scanlines, Glare, Vignette */}
