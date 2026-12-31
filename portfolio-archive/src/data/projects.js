@@ -10,7 +10,7 @@ export const PROJECTS = [
       'Aplikasi desktop lokal untuk mengunduh video, audio, dan gambar langsung ke perangkat tanpa iklan atau situs pihak ketiga. Mendukung pengecekan metadata dari URL sebelum mengunduh, antarmuka minimalis, dan output portabel (.exe) untuk Windows 64-bit.',
     stack: ['React', 'Tailwind CSS', 'Express', 'Electron', 'yt-dlp', 'ffmpeg'],
     links: {
-      repo: '#',
+      repo: 'https://github.com/BenidiktusGuin/Local.Media.git',
       demo: '',
     },
   },
@@ -25,8 +25,8 @@ export const PROJECTS = [
       'Alternatif ringan dari Excel untuk menghitung rumus matematika dengan banyak set data sekaligus. Dilengkapi editor rumus visual (MathLive), tabel input dinamis, dan riwayat perhitungan lokal di browser.',
     stack: ['React 19', 'TypeScript', 'Tailwind CSS', 'mathjs', 'mathlive', 'Vitest'],
     links: {
-      demo: 'https://LINK_DEPLOY_KAMU',
-      repo: '#',
+      demo: 'https://kalku-sim.vercel.app/',
+      repo: 'https://github.com/BenidiktusGuin/KalkuSim.git',
     },
   },
   /*

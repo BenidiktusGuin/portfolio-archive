@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import projectPlaceholder from '../assets/project-placeholder.svg';
 import { PROJECTS } from '../data/projects';
 
@@ -16,6 +17,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [switchFlash, setSwitchFlash] = useState(0);
   const [failedImages, setFailedImages] = useState({});
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const scrollRef = useRef(null);
   const touchStartRef = useRef(null);
@@ -50,6 +52,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
   useEffect(() => {
     if (!canNavigate) return undefined;
     const onKeyDown = (e) => {
+      if (lightboxOpen) return;
       if (e.key === 'ArrowLeft') {
         handlePrev();
       } else if (e.key === 'ArrowRight') {
@@ -58,7 +61,23 @@ export default function PortfolioView({ onBack, onChannelChange }) {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [canNavigate, handlePrev, handleNext]);
+  }, [canNavigate, handlePrev, handleNext, lightboxOpen]);
+
+  // Close the lightbox on Escape. Capture phase prevents the focus-mode
+  // Escape handler in App from also returning to the TV home screen.
+  useEffect(() => {
+    if (!lightboxOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        setLightboxOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [lightboxOpen]);
 
   const handleTouchStart = (e) => {
     if (!canNavigate || e.touches.length !== 1) return;
@@ -94,8 +113,10 @@ export default function PortfolioView({ onBack, onChannelChange }) {
   const imageSrc = failedImages[currentProject.image]
     ? projectPlaceholder
     : currentProject.image || projectPlaceholder;
+  const canZoom = Boolean(currentProject.image) && !failedImages[currentProject.image];
 
   return (
+    <>
     <div
       className="portfolio-screen-view"
       role="region"
@@ -133,7 +154,27 @@ export default function PortfolioView({ onBack, onChannelChange }) {
         >
           <div className="portfolio-hero-grid">
             <div className="portfolio-left-col">
-              <div className="portfolio-shot-frame">
+              <div
+                className="portfolio-shot-frame"
+                role={canZoom ? 'button' : undefined}
+                tabIndex={canZoom ? 0 : undefined}
+                aria-label={
+                  canZoom
+                    ? `Perbesar screenshot proyek ${currentProject.title}`
+                    : undefined
+                }
+                onClick={canZoom ? () => setLightboxOpen(true) : undefined}
+                onKeyDown={
+                  canZoom
+                    ? (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setLightboxOpen(true);
+                        }
+                      }
+                    : undefined
+                }
+              >
                 <img
                   src={imageSrc}
                   alt={`Screenshot proyek ${currentProject.title}`}
@@ -259,5 +300,35 @@ export default function PortfolioView({ onBack, onChannelChange }) {
         </button>
       </div>
     </div>
+
+    {lightboxOpen && canZoom && createPortal(
+      <div
+        className="portfolio-lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Preview screenshot proyek ${currentProject.title}`}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setLightboxOpen(false);
+        }}
+      >
+        <button
+          type="button"
+          className="portfolio-lightbox-close"
+          onClick={() => setLightboxOpen(false)}
+          aria-label="Tutup preview screenshot"
+        >
+          [ X CLOSE ]
+        </button>
+        <div className="portfolio-lightbox-panel">
+          <img
+            src={imageSrc}
+            alt={`Screenshot proyek ${currentProject.title}`}
+            className="portfolio-lightbox-img"
+          />
+        </div>
+      </div>,
+      document.body,
+    )}
+    </>
   );
 }
