@@ -285,6 +285,79 @@ body::before {
   transform: scale(0.95);
 }
 
+/* Language toggle button (header) */
+.lang-toggle {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 6px;
+  border: 1.5px solid var(--blue-primary);
+  background: transparent;
+  color: var(--blue-primary);
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.lang-toggle:hover {
+  background-color: var(--blue-deep);
+  border-color: var(--blue-deep);
+  color: #ececee;
+  transform: scale(1.06);
+}
+
+.lang-toggle:active {
+  transform: scale(0.95);
+}
+
+.lang-toggle:focus-visible {
+  outline: 2px solid var(--blue-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .lang-toggle {
+    height: 22px;
+    padding: 0 4px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 389px) {
+  .header-row {
+    gap: 6px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .header-right {
+    gap: 4px;
+  }
+
+  .lang-toggle {
+    padding: 0 3px;
+    font-size: 8.5px;
+  }
+}
+
+@media (max-width: 359px) {
+  .lang-toggle {
+    height: 20px;
+    padding: 0 3px;
+    font-size: 8.5px;
+  }
+}
+
 /* ===========================
    1. ENTRANCE ANIMATIONS
    =========================== */
@@ -840,6 +913,31 @@ body::before {
 
   .footer-terminal-text {
     font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+
+/* Indonesian menu labels are longer: tighten mobile nav so all three stay on one line */
+@media (max-width: 639px) {
+  html[lang="id"] {
+    --nav-font: 0.74rem;
+    --nav-pad-x: 3px;
+    --nav-gap: 4px;
+  }
+
+  html[lang="id"] .nav-item {
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 359px) {
+  html[lang="id"] {
+    --nav-font: 0.7rem;
+    --nav-pad-x: 1px;
+    --nav-gap: 2px;
+  }
+
+  html[lang="id"] .nav-item {
     letter-spacing: 0;
   }
 }

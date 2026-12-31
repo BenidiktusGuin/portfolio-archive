@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
+import { UI_TEXT } from '../data/translations';
 
-function getWibClock() {
-  const now = new Date();
-
+function formatWibClock(now, locale) {
   try {
     const timeStr = now.toLocaleTimeString('en-GB', {
       timeZone: 'Asia/Jakarta',
@@ -12,18 +11,21 @@ function getWibClock() {
       hour12: false,
     });
     const month = now
-      .toLocaleString('en-US', { timeZone: 'Asia/Jakarta', month: 'short' })
+      .toLocaleString(locale, { timeZone: 'Asia/Jakarta', month: 'short' })
       .toUpperCase();
-    const day = now.toLocaleString('en-US', {
+    const day = now.toLocaleString(locale, {
       timeZone: 'Asia/Jakarta',
       day: '2-digit',
     });
-    const year = now.toLocaleString('en-US', {
+    const year = now.toLocaleString(locale, {
       timeZone: 'Asia/Jakarta',
       year: 'numeric',
     });
 
-    return { time: timeStr, date: `${month} ${day}, ${year}` };
+    const date =
+      locale === 'id-ID' ? `${day} ${month} ${year}` : `${month} ${day}, ${year}`;
+
+    return { time: timeStr, date };
   } catch {
     return {
       time: now.toTimeString().slice(0, 8),
@@ -33,16 +35,21 @@ function getWibClock() {
 }
 
 export default function Header({
+  language,
+  onToggleLanguage,
   onReplayIntro,
   onToggleFullscreen,
   onTogglePower,
 }) {
-  const [clock, setClock] = useState(getWibClock);
+  const ui = UI_TEXT[language];
+  const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const id = setInterval(() => setClock(getWibClock()), 1000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
   }, []);
+
+  const clock = formatWibClock(now, ui.header.clockLocale);
 
   return (
     <header className="relative z-20 w-full">
@@ -52,10 +59,10 @@ export default function Header({
           <button
             type="button"
             id="replayIntroBtn"
-            title="Replay intro animation"
+            title={ui.header.replayIntro}
             onClick={onReplayIntro}
             className="flex-shrink-0 cursor-pointer bg-transparent border-0 p-0 focus:outline-none transition-transform hover:scale-110"
-            aria-label="Replay intro animation"
+            aria-label={ui.header.replayIntro}
           >
             <svg
               width="46"
@@ -83,7 +90,7 @@ export default function Header({
           </button>
 
           <span className="header-title glitch-enter delay-1 text-xs sm:text-sm md:text-[15px] tracking-[0.09em] font-bold whitespace-nowrap">
-            PERSONAL ARCHIVE
+            {ui.header.title}
           </span>
 
           {/* Connecting blue rule line between title and clock */}
@@ -101,13 +108,27 @@ export default function Header({
             </div>
           </div>
 
+          <button
+            type="button"
+            id="langToggle"
+            className="lang-toggle"
+            onClick={onToggleLanguage}
+            title={ui.language.toggleAria}
+            aria-label={ui.language.toggleAria}
+          >
+            {ui.language.label}
+          </button>
+
           {/* Retro Window Controls */}
-          <div className="header-win-group flex items-center gap-1.5" aria-label="Window controls">
+          <div
+            className="header-win-group flex items-center gap-1.5"
+            aria-label={ui.header.windowControls}
+          >
             <button
               type="button"
               id="btnMax"
               className="win-btn"
-              title="Toggle fullscreen"
+              title={ui.header.fullscreen}
               onClick={onToggleFullscreen}
             >
               <svg
@@ -125,7 +146,7 @@ export default function Header({
               type="button"
               id="btnClose"
               className="win-btn"
-              title="Toggle CRT power"
+              title={ui.header.power}
               onClick={onTogglePower}
             >
               <svg
@@ -152,7 +173,7 @@ export default function Header({
       {/* Sub-header label */}
       <div className="header-sub px-4 sm:px-6 md:px-8">
         <p className="glitch-enter delay-3 text-[11px] sm:text-xs tracking-[0.08em] font-bold">
-          PONTIANAK, ID &bull; EST. 2026
+          {ui.header.location}
         </p>
       </div>
     </header>

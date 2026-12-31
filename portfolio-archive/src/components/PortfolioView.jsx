@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import projectPlaceholder from '../assets/project-placeholder.svg';
 import { PROJECTS } from '../data/projects';
+import { UI_TEXT } from '../data/translations';
 
 function formatChannelSlug(title) {
   return title
@@ -13,7 +14,9 @@ function formatChannelSlug(title) {
 
 const SWIPE_THRESHOLD = 45;
 
-export default function PortfolioView({ onBack, onChannelChange }) {
+export default function PortfolioView({ language, onBack, onChannelChange }) {
+  const ui = UI_TEXT[language];
+  const text = ui.portfolio;
   const [activeIndex, setActiveIndex] = useState(0);
   const [switchFlash, setSwitchFlash] = useState(0);
   const [failedImages, setFailedImages] = useState({});
@@ -114,13 +117,14 @@ export default function PortfolioView({ onBack, onChannelChange }) {
     ? projectPlaceholder
     : currentProject.image || projectPlaceholder;
   const canZoom = Boolean(currentProject.image) && !failedImages[currentProject.image];
+  const fillTitle = (template) => template.replace('{title}', currentProject.title);
 
   return (
     <>
     <div
       className="portfolio-screen-view"
       role="region"
-      aria-label="Portfolio"
+      aria-label={text.regionLabel}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -140,9 +144,9 @@ export default function PortfolioView({ onBack, onChannelChange }) {
           type="button"
           className="portfolio-back-btn"
           onClick={onBack}
-          aria-label="Kembali ke beranda"
+          aria-label={text.backAria}
         >
-          [ &lt; BACK ]
+          {text.backLabel}
         </button>
       </div>
 
@@ -158,11 +162,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
                 className="portfolio-shot-frame"
                 role={canZoom ? 'button' : undefined}
                 tabIndex={canZoom ? 0 : undefined}
-                aria-label={
-                  canZoom
-                    ? `Perbesar screenshot proyek ${currentProject.title}`
-                    : undefined
-                }
+                aria-label={canZoom ? fillTitle(text.zoomAria) : undefined}
                 onClick={canZoom ? () => setLightboxOpen(true) : undefined}
                 onKeyDown={
                   canZoom
@@ -177,7 +177,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
               >
                 <img
                   src={imageSrc}
-                  alt={`Screenshot proyek ${currentProject.title}`}
+                  alt={fillTitle(text.shotAlt)}
                   className="portfolio-shot-img"
                   onError={() => {
                     if (
@@ -204,7 +204,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
                       }
                       className="portfolio-link-btn"
                     >
-                      [ REPO ]
+                      {text.repoLabel}
                     </a>
                   )}
                   {demoUrl && (
@@ -216,7 +216,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
                       }
                       className="portfolio-link-btn"
                     >
-                      [ DEMO ]
+                      {text.demoLabel}
                     </a>
                   )}
                 </div>
@@ -227,11 +227,11 @@ export default function PortfolioView({ onBack, onChannelChange }) {
               <div className="portfolio-meta-line">
                 <span>{currentProject.year}</span>
                 <span aria-hidden="true">&bull;</span>
-                <span>{currentProject.category}</span>
+                <span>{currentProject.category[language]}</span>
               </div>
               <h2 className="portfolio-project-title">{currentProject.title}</h2>
               <p className="portfolio-description">
-                {currentProject.description}
+                {currentProject.description[language]}
               </p>
             </div>
           </div>
@@ -239,8 +239,8 @@ export default function PortfolioView({ onBack, onChannelChange }) {
           <hr className="portfolio-dashed-divider" />
 
           <div className="portfolio-stack-block">
-            <h3 className="portfolio-section-label">TECH STACK</h3>
-            <ul className="portfolio-stack-list" aria-label="Tech stack">
+            <h3 className="portfolio-section-label">{text.sectionLabel}</h3>
+            <ul className="portfolio-stack-list" aria-label={text.stackAria}>
               {currentProject.stack.map((item) => (
                 <li key={item} className="portfolio-stack-badge">
                   {item}
@@ -252,21 +252,21 @@ export default function PortfolioView({ onBack, onChannelChange }) {
       </div>
 
       {/* Pinned bottom channel switcher bar */}
-      <div className="portfolio-bottombar" aria-label="Channel navigation">
+      <div className="portfolio-bottombar" aria-label={text.channelNavAria}>
         <button
           type="button"
           className="portfolio-nav-btn"
           onClick={handlePrev}
           disabled={!canNavigate}
-          aria-label="Proyek sebelumnya"
+          aria-label={text.prevAria}
         >
-          &lt; PREV
+          {text.prevLabel}
         </button>
 
         <div
           className="portfolio-indicators"
           role="tablist"
-          aria-label="Indikator channel proyek"
+          aria-label={text.indicatorsAria}
         >
           <span aria-hidden="true" className="portfolio-indicator-bracket">
             [
@@ -294,9 +294,9 @@ export default function PortfolioView({ onBack, onChannelChange }) {
           className="portfolio-nav-btn"
           onClick={handleNext}
           disabled={!canNavigate}
-          aria-label="Proyek berikutnya"
+          aria-label={text.nextAria}
         >
-          NEXT &gt;
+          {text.nextLabel}
         </button>
       </div>
     </div>
@@ -306,7 +306,7 @@ export default function PortfolioView({ onBack, onChannelChange }) {
         className="portfolio-lightbox"
         role="dialog"
         aria-modal="true"
-        aria-label={`Preview screenshot proyek ${currentProject.title}`}
+        aria-label={fillTitle(text.lightbox.dialogAria)}
         onClick={(e) => {
           if (e.target === e.currentTarget) setLightboxOpen(false);
         }}
@@ -315,14 +315,14 @@ export default function PortfolioView({ onBack, onChannelChange }) {
           type="button"
           className="portfolio-lightbox-close"
           onClick={() => setLightboxOpen(false)}
-          aria-label="Tutup preview screenshot"
+          aria-label={text.lightbox.closeAria}
         >
-          [ X CLOSE ]
+          {text.lightbox.closeLabel}
         </button>
         <div className="portfolio-lightbox-panel">
           <img
             src={imageSrc}
-            alt={`Screenshot proyek ${currentProject.title}`}
+            alt={fillTitle(text.lightbox.imageAlt)}
             className="portfolio-lightbox-img"
           />
         </div>

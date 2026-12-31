@@ -1,4 +1,8 @@
-export default function Footer() {
+import { UI_TEXT } from '../data/translations';
+
+export default function Footer({ language }) {
+  const ui = UI_TEXT[language];
+
   return (
     <footer className="relative z-20 w-full mt-auto">
       {/* Bottom corner accents immediately above footer rule */}
@@ -52,7 +56,7 @@ export default function Footer() {
       {/* Footer terminal line */}
       <div className="footer-terminal px-4 sm:px-6 md:px-8">
         <p className="footer-terminal-text glitch-enter delay-5 text-[11px] sm:text-xs md:text-[13px] tracking-[0.04em]">
-          &gt; still learning, already building...
+          {ui.footer.tagline}
           <span className="blink-cursor">_</span>
         </p>
       </div>

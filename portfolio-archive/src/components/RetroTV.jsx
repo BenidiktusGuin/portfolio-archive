@@ -3,8 +3,10 @@ import AboutView from './AboutView';
 import ContactView from './ContactView';
 import CrtCanvas from './CrtCanvas';
 import PortfolioView from './PortfolioView';
+import { UI_TEXT } from '../data/translations';
 
 export default function RetroTV({
+  language,
   activeSection,
   isAboutFocused = false,
   isPortfolioFocused = false,
@@ -15,6 +17,7 @@ export default function RetroTV({
   onChannelChange,
   onTogglePower,
 }) {
+  const ui = UI_TEXT[language];
   const isFocusMode =
     isAboutFocused || isPortfolioFocused || isContactFocused;
   const wrapperRef = useRef(null);
@@ -141,7 +144,7 @@ export default function RetroTV({
                 </h1>
                 <div className="crt-subline">
                   <span className="text-white">&#9658;</span>
-                  <span>005 // PERSONAL ARCHIVE</span>
+                  <span>{ui.home.subline}</span>
                 </div>
               </div>
 
@@ -155,7 +158,7 @@ export default function RetroTV({
                   {activeSection?.title ?? ''}
                 </div>
                 <p className="crt-placeholder-text">
-                  &gt; page under construction.
+                  {ui.home.placeholder}
                   <span className="blink-cursor">_</span>
                 </p>
                 <button
@@ -164,23 +167,28 @@ export default function RetroTV({
                   className="crt-return-btn"
                   onClick={onReturnToTv}
                 >
-                  [ &#8592; RETURN TO TV ]
+                  {ui.home.returnToTv}
                 </button>
               </div>
 
               {/* About Me Focus Mode View */}
-              {isAboutFocused && <AboutView onBack={onReturnToTv} />}
+              {isAboutFocused && (
+                <AboutView language={language} onBack={onReturnToTv} />
+              )}
 
               {/* Portfolio Focus Mode View */}
               {isPortfolioFocused && (
                 <PortfolioView
+                  language={language}
                   onBack={onReturnToTv}
                   onChannelChange={onChannelChange}
                 />
               )}
 
               {/* Contact Me Focus Mode View */}
-              {isContactFocused && <ContactView onBack={onReturnToTv} />}
+              {isContactFocused && (
+                <ContactView language={language} onBack={onReturnToTv} />
+              )}
             </div>
 
             {/* Channel-change static flicker overlay */}
@@ -206,10 +214,10 @@ export default function RetroTV({
             <div
               className="crt-power-knob cursor-pointer"
               id="tvPowerKnob"
-              title="Power knob"
+              title={ui.header.power}
               role="button"
               tabIndex={0}
-              aria-label="Toggle CRT power"
+              aria-label={ui.header.power}
               onClick={onTogglePower}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

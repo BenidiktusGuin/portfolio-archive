@@ -1,4 +1,8 @@
-export default function BarcodeSocials() {
+import { UI_TEXT } from '../data/translations';
+
+export default function BarcodeSocials({ language }) {
+  const ui = UI_TEXT[language];
+
   return (
     <div className="barcode-socials flex flex-col items-center glitch-enter delay-5">
       {/* Crisp Blue Vertical SVG Barcode */}
@@ -8,7 +12,7 @@ export default function BarcodeSocials() {
         viewBox="0 0 172 32"
         fill="#0824E6"
         xmlns="http://www.w3.org/2000/svg"
-        aria-label="Personal Archive Barcode"
+        aria-label={ui.home.barcodeAria}
       >
         <rect x="0" y="0" width="3" height="32" />
         <rect x="6" y="0" width="2" height="32" />
@@ -82,7 +86,7 @@ export default function BarcodeSocials() {
         </a>
         <span className="text-[#0824E6] text-sm select-none">|</span>
         <a
-          href="https://linkedin.com"
+          href="https://www.linkedin.com/in/beni-diktus-guin-6858a735a"
           target="_blank"
           rel="noreferrer"
           className="social-link"

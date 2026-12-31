@@ -1,28 +1,24 @@
 import { useState } from 'react';
 import { PROFILE } from '../data/profile';
+import { UI_TEXT } from '../data/translations';
 
-const STATUS_LABELS = {
-  idle: 'IDLE',
-  transmitting: 'TRANSMITTING...',
-  sent: 'MESSAGE SENT',
-  error: 'ERROR',
-};
-
-export default function ContactView({ onBack }) {
+export default function ContactView({ language, onBack }) {
+  const ui = UI_TEXT[language];
+  const text = ui.contact;
   const [form, setForm] = useState({
     name: '',
     email: '',
     message: '',
   });
   const [status, setStatus] = useState('idle');
-  const [errorNote, setErrorNote] = useState('');
+  const [errorKey, setErrorKey] = useState('');
 
   const handleFieldChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (status === 'sent' || status === 'error') {
       setStatus('idle');
-      setErrorNote('');
+      setErrorKey('');
     }
   };
 
@@ -33,12 +29,12 @@ export default function ContactView({ onBack }) {
     const endpoint = PROFILE.formEndpoint?.trim() ?? '';
     if (!endpoint || endpoint.includes('YOUR_FORM_ID')) {
       setStatus('error');
-      setErrorNote('Endpoint Formspree belum diisi di src/data/profile.js.');
+      setErrorKey('missingEndpoint');
       return;
     }
 
     setStatus('transmitting');
-    setErrorNote('');
+    setErrorKey('');
 
     try {
       const response = await fetch(endpoint, {
@@ -62,12 +58,14 @@ export default function ContactView({ onBack }) {
       setForm({ name: '', email: '', message: '' });
     } catch {
       setStatus('error');
-      setErrorNote('Gagal mengirim pesan. Coba lagi nanti.');
+      setErrorKey('sendFailed');
     }
   };
 
+  const errorNote = errorKey ? text.errors[errorKey] : '';
+
   return (
-    <div className="contact-screen-view" role="region" aria-label="Contact Me">
+    <div className="contact-screen-view" role="region" aria-label={text.regionLabel}>
       {/* Pinned top bar inside TV screen */}
       <div className="contact-topbar">
         <span className="contact-channel-label">{PROFILE.channelLabel}</span>
@@ -75,9 +73,9 @@ export default function ContactView({ onBack }) {
           type="button"
           className="contact-back-btn"
           onClick={onBack}
-          aria-label="Kembali ke beranda"
+          aria-label={text.backAria}
         >
-          [ &lt; BACK ]
+          {text.backLabel}
         </button>
       </div>
 
@@ -86,7 +84,7 @@ export default function ContactView({ onBack }) {
         <form className="contact-form-panel" onSubmit={handleSubmit}>
           <div className="contact-field">
             <label htmlFor="contactName" className="contact-label">
-              &gt; NAMA
+              {text.nameLabel}
             </label>
             <input
               id="contactName"
@@ -96,14 +94,14 @@ export default function ContactView({ onBack }) {
               autoComplete="name"
               value={form.name}
               onChange={handleFieldChange}
-              placeholder="Nama lengkap"
+              placeholder={text.namePlaceholder}
               className="contact-input"
             />
           </div>
 
           <div className="contact-field">
             <label htmlFor="contactEmail" className="contact-label">
-              &gt; EMAIL
+              {text.emailLabel}
             </label>
             <input
               id="contactEmail"
@@ -113,14 +111,14 @@ export default function ContactView({ onBack }) {
               autoComplete="email"
               value={form.email}
               onChange={handleFieldChange}
-              placeholder="nama@email.com"
+              placeholder={text.emailPlaceholder}
               className="contact-input"
             />
           </div>
 
           <div className="contact-field">
             <label htmlFor="contactMessage" className="contact-label">
-              &gt; PESAN
+              {text.messageLabel}
             </label>
             <textarea
               id="contactMessage"
@@ -129,7 +127,7 @@ export default function ContactView({ onBack }) {
               required
               value={form.message}
               onChange={handleFieldChange}
-              placeholder="Tulis pesan..."
+              placeholder={text.messagePlaceholder}
               className="contact-input contact-textarea"
             />
           </div>
@@ -140,8 +138,8 @@ export default function ContactView({ onBack }) {
               role="status"
               aria-live="polite"
             >
-              <span className="contact-status-prefix">STATUS:</span>{' '}
-              <span>{STATUS_LABELS[status]}</span>
+              <span className="contact-status-prefix">{text.statusPrefix}</span>{' '}
+              <span>{text.statuses[status]}</span>
               {errorNote && (
                 <span className="contact-error-note">{errorNote}</span>
               )}
@@ -152,12 +150,12 @@ export default function ContactView({ onBack }) {
               className="contact-transmit-btn"
               disabled={status === 'transmitting'}
             >
-              [ &gt; SEND MESSAGE ]
+              {text.sendLabel}
             </button>
           </div>
 
           <p className="contact-direct-email">
-            OR DIRECT EMAIL: {PROFILE.email}
+            {text.directEmailLabel} {PROFILE.email}
           </p>
         </form>
       </div>
