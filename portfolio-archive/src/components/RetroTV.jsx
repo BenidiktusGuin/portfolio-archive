@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import AboutView from './AboutView';
+import ContactView from './ContactView';
 import CrtCanvas from './CrtCanvas';
 import PortfolioView from './PortfolioView';
 
@@ -7,13 +8,15 @@ export default function RetroTV({
   activeSection,
   isAboutFocused = false,
   isPortfolioFocused = false,
+  isContactFocused = false,
   powered,
   burst,
   onReturnToTv,
   onChannelChange,
   onTogglePower,
 }) {
-  const isFocusMode = isAboutFocused || isPortfolioFocused;
+  const isFocusMode =
+    isAboutFocused || isPortfolioFocused || isContactFocused;
   const wrapperRef = useRef(null);
   const prevFocusedRef = useRef(isFocusMode);
   const animTimerRef = useRef(0);
@@ -175,6 +178,9 @@ export default function RetroTV({
                   onChannelChange={onChannelChange}
                 />
               )}
+
+              {/* Contact Me Focus Mode View */}
+              {isContactFocused && <ContactView onBack={onReturnToTv} />}
             </div>
 
             {/* Channel-change static flicker overlay */}

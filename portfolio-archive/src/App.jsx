@@ -61,7 +61,9 @@ export default function App() {
 
   const isAboutFocused = activeSection?.id === 'about';
   const isPortfolioFocused = activeSection?.id === 'portfolio';
-  const isFocusMode = isAboutFocused || isPortfolioFocused;
+  const isContactFocused = activeSection?.id === 'contact';
+  const isFocusMode =
+    isAboutFocused || isPortfolioFocused || isContactFocused;
 
   useEffect(() => {
     if (!isFocusMode) return undefined;
@@ -91,6 +93,7 @@ export default function App() {
           activeSection={activeSection}
           isAboutFocused={isAboutFocused}
           isPortfolioFocused={isPortfolioFocused}
+          isContactFocused={isContactFocused}
           powered={powered}
           burst={burst}
           onReturnToTv={handleReturnToTv}

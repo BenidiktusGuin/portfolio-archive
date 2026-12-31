@@ -2001,3 +2001,298 @@ body::before {
     animation: none;
   }
 }
+
+/* ===================================================
+   6. CONTACT CHANNEL VIEW (INSIDE CRT TV FOCUS MODE)
+   =================================================== */
+
+.contact-screen-view {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 13, 74, 0.52) 0%,
+    rgba(7, 26, 156, 0.36) 50%,
+    rgba(4, 13, 74, 0.58) 100%
+  );
+  color: #ffffff;
+  font-family: "Space Mono", monospace;
+  opacity: 0;
+  animation: aboutContentReveal 0.32s ease-out 0.24s forwards;
+}
+
+/* Pinned top bar inside TV screen */
+.contact-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 10px 14px;
+  border-bottom: 1.5px dashed rgba(255, 255, 255, 0.45);
+  background: rgba(4, 13, 74, 0.42);
+}
+
+.contact-channel-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 8px rgba(0, 245, 255, 0.45);
+}
+
+.contact-back-btn {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: rgba(8, 36, 230, 0.45);
+  color: #ffffff;
+  font-family: "Space Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.contact-back-btn:hover {
+  background: #ffffff;
+  color: var(--blue-deep);
+  transform: scale(1.04);
+}
+
+.contact-back-btn:active {
+  transform: scale(0.96);
+}
+
+/* Body container: scrollable on short mobile, locked clean on desktop */
+.contact-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 16px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.55) rgba(4, 13, 84, 0.35);
+}
+
+.contact-scroll-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.contact-scroll-body::-webkit-scrollbar-track {
+  background: rgba(4, 13, 84, 0.35);
+  border-radius: 9999px;
+}
+
+.contact-scroll-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 9999px;
+}
+
+.contact-scroll-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Direct terminal message form */
+.contact-form-panel {
+  width: 100%;
+  max-width: 540px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.contact-input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.68);
+  background: rgba(4, 13, 74, 0.58);
+  color: #ffffff;
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.contact-input::placeholder {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.contact-input:focus {
+  border-color: #ffffff;
+  background: rgba(4, 13, 74, 0.78);
+  box-shadow: 0 0 0 2px rgba(0, 245, 255, 0.25);
+}
+
+.contact-textarea {
+  resize: none;
+  min-height: 82px;
+}
+
+.contact-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.contact-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.contact-status-prefix {
+  opacity: 0.72;
+}
+
+.contact-status.is-transmitting {
+  color: #ffe600;
+}
+
+.contact-status.is-sent {
+  color: #7dffb3;
+}
+
+.contact-status.is-error {
+  color: #ff8fa8;
+}
+
+.contact-error-note {
+  width: 100%;
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: rgba(255, 210, 220, 0.92);
+}
+
+.contact-transmit-btn {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 6px 14px;
+  border: 1.5px solid #ffffff;
+  background: rgba(8, 36, 230, 0.52);
+  color: #ffffff;
+  font-family: "Space Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+}
+
+.contact-transmit-btn:hover:not(:disabled) {
+  background: #ffffff;
+  color: var(--blue-deep);
+}
+
+.contact-transmit-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.contact-transmit-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Subtle direct email line at bottom of form */
+.contact-direct-email {
+  margin: 4px 0 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.3);
+  font-family: "Space Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  opacity: 0.7;
+  text-align: center;
+  word-break: break-all;
+}
+
+/* Desktop / tablet sizing: clean fit with no vertical scrollbar */
+@media (min-width: 640px) {
+  .contact-topbar {
+    padding: 12px 24px 10px 24px;
+  }
+
+  .contact-channel-label {
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .contact-back-btn {
+    padding: 4px 11px;
+    font-size: 10.5px;
+  }
+
+  .contact-scroll-body {
+    overflow-y: hidden;
+    padding: 18px 28px 18px 28px;
+  }
+
+  .contact-form-panel {
+    gap: 12px;
+  }
+
+  .contact-input {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+
+  .contact-textarea {
+    min-height: 92px;
+  }
+
+  .contact-direct-email {
+    font-size: 11px;
+  }
+}
+
+@media (max-height: 540px) {
+  .contact-scroll-body {
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-screen-view {
+    animation: none;
+    opacity: 1;
+  }
+}
