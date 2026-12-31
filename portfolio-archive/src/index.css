@@ -292,23 +292,23 @@ body::before {
 /* Text Glitch Entrance */
 .glitch-enter {
   opacity: 0;
-  animation: textGlitchIn 0.85s steps(2, end) forwards;
+  animation: textGlitchIn 1.25s steps(2, end) forwards;
 }
 
 .delay-1 {
-  animation-delay: 0.08s;
+  animation-delay: 0.1s;
 }
 .delay-2 {
-  animation-delay: 0.18s;
+  animation-delay: 0.22s;
 }
 .delay-3 {
-  animation-delay: 0.28s;
+  animation-delay: 0.34s;
 }
 .delay-4 {
-  animation-delay: 0.38s;
+  animation-delay: 0.46s;
 }
 .delay-5 {
-  animation-delay: 0.48s;
+  animation-delay: 0.58s;
 }
 
 @keyframes textGlitchIn {
@@ -357,7 +357,7 @@ body::before {
 /* CRT TV Pure Fade-In (no slide or bounce) */
 .tv-fade-enter {
   opacity: 0;
-  animation: pureFadeIn 1.35s ease-out 0.12s forwards;
+  animation: pureFadeIn 1.8s ease-out 0.2s forwards;
 }
 
 @keyframes pureFadeIn {
@@ -372,12 +372,12 @@ body::before {
 /* Clouds Rise From Bottom */
 .cloud-rise-left {
   transform: translateY(105%);
-  animation: cloudRise 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+  animation: cloudRise 1.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
 }
 
 .cloud-rise-right {
   transform: translateY(105%);
-  animation: cloudRise 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+  animation: cloudRise 2.1s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
 }
 
 @keyframes cloudRise {

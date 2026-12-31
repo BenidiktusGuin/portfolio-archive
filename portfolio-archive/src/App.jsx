@@ -65,7 +65,6 @@ export default function App() {
 
       <Header
         onReplayIntro={handleReplayIntro}
-        onStaticBurst={triggerBurst}
         onToggleFullscreen={handleToggleFullscreen}
         onTogglePower={handleTogglePower}
       />

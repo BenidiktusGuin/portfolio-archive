@@ -34,7 +34,6 @@ function getWibClock() {
 
 export default function Header({
   onReplayIntro,
-  onStaticBurst,
   onToggleFullscreen,
   onTogglePower,
 }) {
@@ -104,17 +103,6 @@ export default function Header({
 
           {/* Retro Window Controls */}
           <div className="header-win-group flex items-center gap-1.5" aria-label="Window controls">
-            <button
-              type="button"
-              id="btnMin"
-              className="win-btn"
-              title="Static burst"
-              onClick={onStaticBurst}
-            >
-              <svg width="10" height="2" viewBox="0 0 10 2" fill="currentColor">
-                <rect width="10" height="2" />
-              </svg>
-            </button>
             <button
               type="button"
               id="btnMax"
