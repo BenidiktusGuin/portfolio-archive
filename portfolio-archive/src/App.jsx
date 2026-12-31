@@ -1,122 +1,50 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import Header from './components/Header';
+import RetroTV from './components/RetroTV';
+import Clouds from './components/Clouds';
+import NavMenu from './components/NavMenu';
+import Footer from './components/Footer';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [activePage, setActivePage] = useState('home');
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="relative min-h-screen flex flex-col justify-between overflow-hidden">
+      <Clouds />
 
-      <div className="ticks"></div>
+      <Header onLogoClick={() => setActivePage('home')} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
+        {activePage === 'home' ? (
+          <>
+            <RetroTV subtitle="005 // PERSONAL ARCHIVE" />
+            <NavMenu activePage={activePage} onSelect={setActivePage} />
+          </>
+        ) : (
+          /* Placeholder sementara buat pindah menu */
+          <div className="w-full max-w-md border border-[#1d4ed8] bg-[#f1f1f1]/90 p-6 text-center animate-glitch-enter">
+            <p className="text-xs tracking-[0.2em] uppercase text-[#1d4ed8]/70">
+              // SECTION
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-[0.15em] text-[#0b2478] uppercase">
+              {activePage === 'about' && 'ABOUT ME'}
+              {activePage === 'portfolio' && 'PORTFOLIO'}
+              {activePage === 'contact' && 'CONTACT ME'}
+            </h2>
+            <p className="mt-3 text-xs text-[#1d4ed8]">
+              Halaman ini belum dibuat. Nanti tinggal ganti komponennya di sini.
+            </p>
+            <button
+              onClick={() => setActivePage('home')}
+              className="mt-5 px-4 py-1.5 border border-[#1d4ed8] text-xs tracking-[0.15em] cursor-pointer transition-all hover:bg-[#0b2478] hover:text-white hover:scale-105"
+            >
+              ← BACK HOME
+            </button>
+          </div>
+        )}
+      </main>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <Footer />
+    </div>
+  );
 }
-
-export default App
