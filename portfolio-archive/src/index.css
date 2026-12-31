@@ -1,115 +1,935 @@
 @import "tailwindcss";
 
-@theme {
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
-  --color-archive-blue: #1d4ed8;
-  --color-archive-navy: #0b2478;
-  --color-archive-paper: #f1f1f1;
+:root {
+  --bg-paper: #ececee;
+  --blue-primary: #0824e6;
+  --blue-deep: #020d6b;
+  --blue-cloud-1: #9ca9e8;
+  --blue-cloud-2: #b5c0f0;
+  --tv-bezel-dark: #1a1a1d;
+  --tv-bezel-mid: #2c2c31;
+  --tv-screen-deep: #071a9c;
+  --tv-screen-bright: #1b38f5;
 
-  --animate-glitch-enter: glitch-enter 0.5s steps(2, end) both;
-  --animate-flicker: flicker 4s linear infinite;
-  --animate-blink: blink 1.2s steps(2, start) infinite;
-  --animate-scan: scan 5.5s linear infinite;
+  /* ---- Responsive one-screen layout variables ---- */
+  --frame-margin: 8px;
+  --header-py: 10px;
+  --header-sub-pt: 6px;
+  --footer-accents-pb: 4px;
+  --footer-terminal-py: 6px;
+  --main-py: 10px;
+  --main-gap: 14px;
+  --barcode-gap: 10px;
+  --nav-mt: 4px;
+  --nav-gap: 8px;
+  --nav-font: 0.85rem;
+  --nav-pad-x: 6px;
+  --tv-max-width: 460px;
+  /* Non-TV vertical space (header + footer + main paddings/gaps + nav + barcode + frame) */
+  --tv-reserved: 310px;
+  /* TV height = 0.75 * width + 43.5px (fixed casing/bezel/panel overhead) */
+  --tv-fixed: 43.5px;
+}
 
-  @keyframes glitch-enter {
-    0% {
-      opacity: 0;
-      transform: translateX(-12px) skewX(8deg);
-      filter: blur(2px);
-    }
-    25% {
-      opacity: 1;
-      transform: translateX(8px) skewX(-6deg);
-    }
-    50% {
-      transform: translateX(-4px) skewX(3deg);
-    }
-    75% {
-      transform: translateX(2px) skewX(-1deg);
-    }
-    100% {
-      opacity: 1;
-      transform: translateX(0) skewX(0);
-      filter: blur(0);
-    }
-  }
-
-  @keyframes flicker {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    3% {
-      opacity: 0.82;
-    }
-    6% {
-      opacity: 1;
-    }
-    52% {
-      opacity: 0.9;
-    }
-    54% {
-      opacity: 1;
-    }
-  }
-
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.15;
-    }
-  }
-
-  @keyframes scan {
-    0% {
-      transform: translateY(-120%);
-    }
-    100% {
-      transform: translateY(650%);
-    }
+@media (min-width: 640px) {
+  :root {
+    --header-py: 12px;
+    --main-py: 14px;
+    --main-gap: 18px;
+    --barcode-gap: 12px;
+    --nav-gap: 16px;
+    --nav-font: 0.95rem;
+    --tv-reserved: 334px;
   }
 }
 
-@layer base {
-  html {
-    font-family: var(--font-mono);
-  }
-
-  body {
-    margin: 0;
-    min-height: 100svh;
-    background:
-      radial-gradient(circle at 50% 0%, #ffffff 0%, transparent 60%),
-      linear-gradient(180deg, #dbe7ff 0%, #eef3ff 45%, #f4f7ff 100%);
-    color: #0b2478;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  button {
-    font: inherit;
+@media (min-width: 768px) {
+  :root {
+    --frame-margin: 12px;
+    --header-py: 14px;
+    --header-sub-pt: 8px;
+    --footer-accents-pb: 6px;
+    --footer-terminal-py: 8px;
+    --main-py: 16px;
+    --main-gap: 20px;
+    --tv-reserved: 363px;
   }
 }
 
-/* Clouds rising from the bottom of the viewport */
-@keyframes cloud-rise {
+/* Compact vertical rhythm for short mobile screens (e.g. iPhone SE) */
+@media (max-height: 700px) and (max-width: 639px) {
+  :root {
+    --header-py: 8px;
+    --header-sub-pt: 4px;
+    --footer-accents-pb: 3px;
+    --footer-terminal-py: 4px;
+    --main-py: 6px;
+    --main-gap: 10px;
+    --barcode-gap: 6px;
+    --nav-mt: 2px;
+    --tv-reserved: 276px;
+  }
+}
+
+/* Compact vertical rhythm for laptop-sized viewports (e.g. 1366x768 with browser chrome) */
+@media (min-width: 768px) and (max-height: 720px) {
+  :root {
+    --header-py: 8px;
+    --header-sub-pt: 4px;
+    --footer-accents-pb: 3px;
+    --footer-terminal-py: 4px;
+    --main-py: 8px;
+    --main-gap: 10px;
+    --barcode-gap: 8px;
+    --nav-mt: 2px;
+    --tv-reserved: 296px;
+  }
+}
+
+
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background-color: var(--bg-paper);
+  color: var(--blue-primary);
+  font-family: "Space Mono", monospace;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Subtle paper grain overlay across entire viewport */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.35'/%3E%3C/svg%3E");
+}
+
+/* Outer blue frame - fills exactly one screen */
+.archive-frame {
+  position: relative;
+  height: calc(100vh - 2 * var(--frame-margin));
+  height: calc(100dvh - 2 * var(--frame-margin));
+  margin: var(--frame-margin);
+  border: 1.5px solid var(--blue-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+/* Main column: shares the remaining height between header and footer */
+.archive-main {
+  position: relative;
+  z-index: 20;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--main-gap);
+  padding: var(--main-py) 16px;
+}
+
+@media (min-width: 640px) {
+  .archive-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+/* Height-aware section spacing */
+.header-row {
+  padding-top: var(--header-py);
+  padding-bottom: var(--header-py);
+}
+
+/* Mobile header: tighten logo, title, clock and window buttons so everything fits one row */
+@media (max-width: 639px) {
+  .header-row {
+    gap: 8px;
+  }
+
+  .header-left {
+    gap: 8px;
+  }
+
+  .header-logo {
+    width: 36px;
+    height: auto;
+  }
+
+  .header-title {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .header-right {
+    gap: 6px;
+  }
+
+  .header-clock {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+
+  .header-win-group {
+    gap: 4px;
+  }
+
+  .header-win-group .win-btn {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Extra-narrow phones (<=359px): drop the date line and shrink further */
+@media (max-width: 359px) {
+  .header-logo {
+    width: 30px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .header-title {
+    font-size: 9px;
+    letter-spacing: 0.01em;
+  }
+
+  .header-clock-date {
+    display: none;
+  }
+
+  .header-win-group {
+    gap: 3px;
+  }
+
+  .header-win-group .win-btn {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.header-sub {
+  padding-top: var(--header-sub-pt);
+}
+
+.footer-accents {
+  padding-bottom: var(--footer-accents-pb);
+}
+
+.footer-terminal {
+  padding-top: var(--footer-terminal-py);
+  padding-bottom: var(--footer-terminal-py);
+}
+
+.barcode-socials {
+  gap: var(--barcode-gap);
+}
+
+.nav-menu {
+  margin-top: var(--nav-mt);
+  gap: var(--nav-gap);
+}
+
+/* Structural blue divider lines - visible immediately */
+.blue-rule {
+  background-color: var(--blue-primary);
+  height: 1.5px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* Window control buttons */
+.win-btn {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--blue-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--blue-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.win-btn:hover {
+  background-color: var(--blue-deep);
+  border-color: var(--blue-deep);
+  color: #ececee;
+  transform: scale(1.08);
+}
+
+.win-btn:active {
+  transform: scale(0.95);
+}
+
+/* ===========================
+   1. ENTRANCE ANIMATIONS
+   =========================== */
+
+/* Text Glitch Entrance */
+.glitch-enter {
+  opacity: 0;
+  animation: textGlitchIn 0.85s steps(2, end) forwards;
+}
+
+.delay-1 {
+  animation-delay: 0.08s;
+}
+.delay-2 {
+  animation-delay: 0.18s;
+}
+.delay-3 {
+  animation-delay: 0.28s;
+}
+.delay-4 {
+  animation-delay: 0.38s;
+}
+.delay-5 {
+  animation-delay: 0.48s;
+}
+
+@keyframes textGlitchIn {
   0% {
-    transform: translateY(0) translateX(0);
+    opacity: 0;
+    transform: translateX(-6px) skewX(-8deg);
+    text-shadow: 3px 0 #00f0ff, -3px 0 #ff0055;
+    clip-path: inset(40% 0 40% 0);
+  }
+  18% {
+    opacity: 0.9;
+    transform: translateX(5px) skewX(6deg);
+    text-shadow: -3px 0 #00f0ff, 3px 0 #ff0055;
+    clip-path: inset(10% 0 25% 0);
+  }
+  35% {
+    opacity: 0.35;
+    transform: translateX(-4px);
+    text-shadow: 2px 0 #00f0ff, -2px 0 #ff0055;
+    clip-path: inset(60% 0 5% 0);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(3px) skewX(-3deg);
+    text-shadow: -2px 0 #00f0ff, 2px 0 #ff0055;
+    clip-path: inset(0 0 0 0);
+  }
+  72% {
+    opacity: 0.8;
+    transform: translateX(-2px);
+    text-shadow: 1px 0 #00f0ff, -1px 0 #ff0055;
+  }
+  88% {
+    opacity: 1;
+    transform: translateX(1px);
+    text-shadow: none;
   }
   100% {
-    transform: translateY(-135vh) translateX(40px);
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+    text-shadow: none;
+    clip-path: inset(0 0 0 0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+/* CRT TV Pure Fade-In (no slide or bounce) */
+.tv-fade-enter {
+  opacity: 0;
+  animation: pureFadeIn 1.35s ease-out 0.12s forwards;
+}
+
+@keyframes pureFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Clouds Rise From Bottom */
+.cloud-rise-left {
+  transform: translateY(105%);
+  animation: cloudRise 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+.cloud-rise-right {
+  transform: translateY(105%);
+  animation: cloudRise 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+@keyframes cloudRise {
+  0% {
+    transform: translateY(105%);
+    opacity: 0.2;
+  }
+  100% {
+    transform: translateY(0%);
+    opacity: 1;
+  }
+}
+
+/* ===========================
+   2. REALISTIC CRT TELEVISION
+   =========================== */
+.crt-wrapper {
+  position: relative;
+  /* Size the TV by available viewport height as well as width so the page fits one screen.
+     TV total height = 0.75 * width + 43.5px  =>  max width = (available height - 43.5) * 4/3 */
+  container-type: inline-size;
+  width: min(
+    100%,
+    var(--tv-max-width),
+    max(190px, calc((100vh - var(--tv-reserved) - var(--tv-fixed)) * 4 / 3))
+  );
+  width: min(
+    100%,
+    var(--tv-max-width),
+    max(190px, calc((100dvh - var(--tv-reserved) - var(--tv-fixed)) * 4 / 3))
+  );
+  margin: 0 auto;
+  z-index: 20;
+  transition: filter 0.2s ease;
+}
+
+/* Realistic cast shadow beneath the TV */
+.crt-shadow {
+  position: absolute;
+  bottom: -14px;
+  left: 4%;
+  right: 4%;
+  height: 28px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 22, 48, 0.36) 0%,
+    rgba(18, 22, 48, 0.14) 50%,
+    transparent 78%
+  );
+  filter: blur(5px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Outer charcoal plastic casing */
+.crt-casing {
+  position: relative;
+  background: linear-gradient(155deg, #3c3c42 0%, #242428 24%, #18181b 70%, #111113 100%);
+  border-radius: 18px 18px 14px 14px;
+  padding: 18px 20px 14px 20px;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.7),
+    inset 2px 0 4px rgba(255, 255, 255, 0.08),
+    inset -2px 0 6px rgba(0, 0, 0, 0.65),
+    0 10px 24px rgba(0, 0, 0, 0.25);
+  border: 1px solid #0e0e10;
+}
+
+/* Subtle weathered bezel texture */
+.crt-casing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Recessed inner bezel around screen */
+.crt-bezel {
+  position: relative;
+  background: linear-gradient(180deg, #0d0d0f 0%, #1b1b1f 100%);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.9),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Curved CRT Glass Screen (4:3 aspect ratio) */
+.crt-screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 18px / 24px;
+  overflow: hidden;
+  background: radial-gradient(
+    circle at 50% 45%,
+    var(--tv-screen-bright) 0%,
+    var(--tv-screen-deep) 68%,
+    #040d4a 100%
+  );
+  box-shadow:
+    inset 0 0 38px rgba(0, 0, 0, 0.65),
+    inset 0 0 10px rgba(10, 40, 255, 0.5);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.2s ease;
+}
+
+/* Power-off animation triggered by X button */
+.crt-screen.powered-off {
+  transform: scaleY(0.01) scaleX(0.95);
+  filter: brightness(4);
+}
+
+/* HTML5 Canvas for continuous looping VHS static & tracking glitch */
+#crt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* Scanlines + phosphor grille */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.72;
+}
+
+/* Glass specular glare in top-left corner */
+.crt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 22% 18%,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(255, 255, 255, 0.12) 18%,
+      transparent 42%
+    ),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 32%);
+}
+
+/* Vignette around screen edges */
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: inset 0 0 42px rgba(2, 6, 30, 0.85);
+  border-radius: inherit;
+}
+
+/* Centered CRT Display Overlay */
+.crt-overlay-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1rem;
+  user-select: none;
+}
+
+/* Bold Name with RGB Chromatic Aberration & Looping Slice Glitch */
+.crt-name {
+  font-family: "Space Grotesk", "Archivo Black", sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 0.96;
+  letter-spacing: 0.03em;
+  /* Scales with the TV width (container query units) instead of viewport width */
+  font-size: clamp(1rem, 10cqw, 3.15rem);
+  text-transform: uppercase;
+  position: relative;
+  text-shadow:
+    -2.5px 0 rgba(255, 0, 128, 0.82),
+    2.5px 0 rgba(0, 245, 255, 0.85),
+    0 0 14px rgba(255, 255, 255, 0.55);
+  animation: crtTextGlitchLoop 3.6s infinite;
+}
+
+.crt-name::before,
+.crt-name::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.crt-name::before {
+  color: #00f5ff;
+  z-index: -1;
+  animation: glitchSliceTop 2.8s infinite linear alternate-reverse;
+}
+
+.crt-name::after {
+  color: #ff2a85;
+  z-index: -1;
+  animation: glitchSliceBottom 2.2s infinite linear alternate-reverse;
+}
+
+@keyframes crtTextGlitchLoop {
+  0%,
+  84%,
+  100% {
+    transform: translate(0, 0);
+    text-shadow:
+      -2px 0 rgba(255, 0, 128, 0.75),
+      2px 0 rgba(0, 245, 255, 0.82),
+      0 0 14px rgba(255, 255, 255, 0.55);
+  }
+  85% {
+    transform: translate(-3px, 1px) skewX(-6deg);
+    text-shadow:
+      -5px 0 rgba(255, 0, 128, 0.95),
+      5px 0 rgba(0, 245, 255, 0.95),
+      0 0 18px rgba(255, 255, 255, 0.75);
+  }
+  86.5% {
+    transform: translate(4px, -1px) skewX(5deg);
+  }
+  88% {
+    transform: translate(-1px, 0);
+  }
+  92% {
+    transform: translate(2px, 0) skewX(-2deg);
+  }
+}
+
+@keyframes glitchSliceTop {
+  0%,
+  80%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: translateX(0);
+  }
+  82% {
+    clip-path: inset(12% 0 65% 0);
+    transform: translateX(-5px);
+  }
+  86% {
+    clip-path: inset(38% 0 42% 0);
+    transform: translateX(6px);
+  }
+  90% {
+    clip-path: inset(60% 0 22% 0);
+    transform: translateX(-3px);
+  }
+  94% {
+    clip-path: inset(5% 0 80% 0);
+    transform: translateX(4px);
+  }
+}
+
+@keyframes glitchSliceBottom {
+  0%,
+  76%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+    transform: translateX(0);
+  }
+  78% {
+    clip-path: inset(70% 0 12% 0);
+    transform: translateX(5px);
+  }
+  83% {
+    clip-path: inset(48% 0 34% 0);
+    transform: translateX(-6px);
+  }
+  89% {
+    clip-path: inset(20% 0 62% 0);
+    transform: translateX(4px);
+  }
+}
+
+.crt-subline {
+  margin-top: 0.65rem;
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.5rem, 3.8cqw, 1.05rem);
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-shadow:
+    -1.5px 0 rgba(255, 0, 128, 0.7),
+    1.5px 0 rgba(0, 245, 255, 0.75);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Placeholder view inside the TV screen when menu clicked */
+.crt-placeholder-view {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  color: #fff;
+  text-align: center;
+}
+
+.crt-placeholder-view.active {
+  display: flex;
+  animation: textGlitchIn 0.45s steps(2, end) forwards;
+}
+
+.crt-placeholder-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(0.85rem, 5.2cqw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+  text-shadow: -2px 0 #ff0080, 2px 0 #00f5ff;
+}
+
+.crt-placeholder-text {
+  font-size: clamp(0.55rem, 3cqw, 0.875rem);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.crt-return-btn {
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  background: rgba(8, 36, 230, 0.45);
+  color: #ffffff;
+  font-family: "Space Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.crt-return-btn:hover {
+  background: #ffffff;
+  color: var(--blue-deep);
+  transform: scale(1.06);
+}
+
+/* Lower TV Control Panel */
+.crt-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 2px 10px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+}
+
+.crt-power-knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #2f2f35 0%, #101012 75%);
+  border: 1px solid #09090b;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.18),
+    0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.crt-mini-btn {
+  height: 8px;
+  width: 26px;
+  background: linear-gradient(180deg, #27272c 0%, #141417 100%);
+  border-radius: 2px;
+  border: 1px solid #0b0b0c;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.crt-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #7c8999;
+  box-shadow: 0 0 4px rgba(130, 175, 255, 0.7);
+}
+
+/* ===========================
+   3. NAVIGATION MENU HOVER
+   =========================== */
+.nav-item {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--blue-primary);
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+  font-size: var(--nav-font);
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 4px var(--nav-pad-x);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s ease,
+    letter-spacing 0.22s ease;
+}
+
+/* Mobile: tighten navigation so the three menu items always stay on one line */
+@media (max-width: 639px) {
+  :root {
+    --nav-font: 0.82rem;
+    --nav-pad-x: 4px;
+    --nav-gap: 6px;
+  }
+
+  .nav-item {
+    letter-spacing: 0.05em;
+  }
+
+  .footer-terminal-text {
+    font-size: 10px;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Extra-narrow phones (e.g. 320px): keep the three menu items and footer line on one line */
+@media (max-width: 359px) {
+  :root {
+    --nav-pad-x: 2px;
+    --nav-gap: 3px;
+    --nav-font: 0.78rem;
+  }
+
+  .nav-item {
+    letter-spacing: 0.02em;
+  }
+
+  .footer-terminal-text {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+
+/* Scale up & shift to much deeper dark navy-blue on hover */
+.nav-item:hover,
+.nav-item.active-nav {
+  transform: scale(1.18);
+  color: var(--blue-deep);
+  letter-spacing: 0.11em;
+}
+
+.nav-item.active-nav::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--blue-deep);
+}
+
+/* Social icon hover */
+.social-link {
+  color: var(--blue-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.social-link:hover {
+  color: var(--blue-deep);
+  transform: scale(1.18);
+}
+
+/* Terminal blinking cursor */
+.blink-cursor {
+  display: inline-block;
+  animation: blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Retro stippled clouds container */
+.clouds-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.cloud-cluster-left {
+  position: absolute;
+  bottom: 24px;
+  left: -40px;
+  width: 62%;
+  max-width: 580px;
+  opacity: 0.72;
+}
+
+.cloud-cluster-right {
+  position: absolute;
+  bottom: 24px;
+  right: -40px;
+  width: 60%;
+  max-width: 560px;
+  opacity: 0.72;
+}
+
+/* Very short viewports (e.g. landscape phone): fall back to normal scrolling */
+@media (max-height: 540px) {
+  html,
+  body {
+    height: auto;
+    overflow-y: auto;
+  }
+
+  .archive-frame {
+    height: auto;
+    min-height: calc(100dvh - 2 * var(--frame-margin));
   }
 }
